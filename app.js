@@ -151,25 +151,20 @@ addEventListener('pointerdown',()=>{
 },true);
 
 /* ---------- dibujos ---------- */
-const LOOK={daniel:['#a3161c','#7a0f14','#5c6b3c','#4a2613',0],clari:['#5c6b3c','#3b402c','#a3161c','#b5651d',1],juli:['#cfa75a','#a07c38','#a3161c','#23150f',2],marita:['#a3161c','#7a0f14','#cfa75a','#8c3b1a',1],cata:['#5c6b3c','#3b402c','#cfa75a','#d9a441',2],dana:['#cfa75a','#a07c38','#5c6b3c','#5c2f16',1]};
+/* colores del traje; foto: ancho/alto; gorro: altura del borde, corrimiento y giro */
+const LOOK={
+ daniel:['#a3161c','#7a0f14','#5c6b3c',248/360,34,0,2],clari:['#5c6b3c','#3b402c','#a3161c',287/360,34,1,0],juli:['#cfa75a','#a07c38','#a3161c',299/360,33,-1,4],
+ marita:['#a3161c','#7a0f14','#cfa75a',305/360,30,0,9],cata:['#5c6b3c','#3b402c','#cfa75a',350/360,29,0,2],dana:['#cfa75a','#a07c38','#5c6b3c',354/360,33,1,0]};
+/* duende de cabeza grande, recortada de la foto de cada persona en cabezas/ */
 const elf=w=>{
-  const [a,s,b,h,k]=LOOK[w],long=k>0;
-  const collar=a==='#cfa75a'?'#a3161c':'#cfa75a';
-  return `<svg class="elf" viewBox="0 0 100 124" aria-hidden="true">
-  ${k===2?`<path d="M20 58q-10 26 2 42l12-4V56zM80 58q10 26-2 42l-12-4V56z" fill="${h}"/>`:''}
-  <path d="M22 124q2-34 28-34t28 34z" fill="${a}"/><path d="M50 90q26 0 28 34H58q4-20-8-34z" fill="${s}"/>
-  <path d="M29 95l8 9 6-7 7 9 7-9 6 7 8-9q-10-9-21-9t-21 9z" fill="${collar}"/><circle cx="50" cy="113" r="3" fill="${collar}"/>
-  <path d="M24 66Q8 58 5 48q14 0 22 8zM76 66q16-8 19-18-14 0-22 8z" fill="#f0b48c"/>
-  <path d="${long?'M21 56q0-20 29-20t29 20q3 14-5 24l-6-8H32l-6 8q-8-10-5-24z':'M23 58q0-20 27-20t27 20l-4 10H27z'}" fill="${h}"/>
-  <ellipse cx="50" cy="66" rx="24" ry="25" fill="#f9c9a3"/><path d="M50 91q24-2 24-25 0-8-3-13 2 28-21 38z" fill="#eaa67d"/>
-  <path d="${k===1?'M26 60q6-4 9-10 5 6 10 0 5 6 10 0 5 6 10 0 4 6 9 10-2-18-24-18T26 60z':k===2?'M26 62q18-2 24-14 6 12 24 14-2-20-24-20T26 62z':'M27 58q8-10 22-6 14-4 24 6-4-14-23-14t-23 14z'}" fill="${h}"/>
-  <circle cx="41" cy="67" r="3.2" fill="#2a1208"/><circle cx="59" cy="67" r="3.2" fill="#2a1208"/><circle cx="42" cy="66" r="1" fill="#fff"/><circle cx="60" cy="66" r="1" fill="#fff"/>
-  <circle cx="34" cy="75" r="4.5" fill="#ee7d6b"/><circle cx="66" cy="75" r="4.5" fill="#ee7d6b"/>
-  <path d="M41 77q9 10 18 0z" fill="#8e1b22"/><circle cx="50" cy="72" r="3" fill="#e79c74"/>
-  <path d="M24 48Q30 14 72 6q-4 8 4 42z" fill="${a}"/><path d="M72 6q-4 8 4 42H58Q60 20 72 6z" fill="${s}"/>
-  <path d="M46 48l5-21 9-6-3 27z" fill="${b}"/>
-  <circle cx="74" cy="8" r="7" fill="${b==='#cfa75a'?'#f4ede4':'#cfa75a'}"/>
-  <rect x="19" y="43" width="62" height="12" rx="6" fill="#f4ede4"/></svg>`};
+  const [a,s,b,q,hy,hx,rot]=LOOK[w],collar=a==='#cfa75a'?'#a3161c':'#cfa75a',W=84*q,x=50-W/2,k=(W+7)/70;
+  return `<svg class="elf" viewBox="0 -7 100 137" aria-hidden="true">
+  <path d="M29 130q1-30 21-30t21 30z" fill="${a}"/><path d="M50 100q20 0 21 30H57q2-18-7-30z" fill="${s}"/>
+  <path d="M${x+8} 74Q${x-7} 68 ${x-8} 54q10 1 17 9zM${92-x} 74Q${107-x} 68 ${108-x} 54q-10 1-17 9z" fill="#eab08a"/>
+  <path d="M33 103l6 9 5-6 6 8 6-8 5 6 6-9z" fill="${collar}"/><circle cx="50" cy="121" r="2.600" fill="${collar}"/>
+  <image href="cabezas/${w}-negro.webp" x="${x}" y="22" width="${W}" height="84"/>
+  <g transform="translate(${50+hx} ${hy}) rotate(${rot}) scale(${k} ${Math.min(k,1.05)}) translate(-50 -40)"><path d="M20 40Q28 14 74 9q-4 8 6 31z" fill="${a}"/><path d="M74 9q-4 8 6 31H61Q62 21 74 9z" fill="${s}"/><path d="M44 40l5-17 9-5-3 22z" fill="${b}"/>
+  <circle cx="76" cy="12" r="6.500" fill="${b==='#cfa75a'?'#f4ede4':'#cfa75a'}"/><rect x="15" y="34" width="70" height="11" rx="5.500" fill="#f4ede4"/></g></svg>`};
 const scene=`<svg class="scene" viewBox="0 0 400 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
  <rect width="400" height="700" fill="#67181a"/><circle cx="200" cy="350" r="290" fill="#721c1e"/><circle cx="200" cy="350" r="215" fill="#7d2022"/>
  ${[[30,60],[92,24],[370,90],[330,30],[24,230],[380,260],[14,400],[388,430],[200,16],[150,90],[255,70]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${2+i%3}" fill="#f4ede4" opacity=".85"/>`).join('')}
