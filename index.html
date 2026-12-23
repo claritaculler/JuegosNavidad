@@ -90,12 +90,20 @@ ol li::before{content:counter(n);font:400 27px/1 "Berkshire Swash",Georgia,serif
 .note{font-size:15px;margin:4px 0 18px}
 .rank.tot{margin:0}.rank.tot>div{position:relative}.rank i{position:absolute;top:-4px;right:0;background:var(--cream);color:#3a1113;border-radius:99px;padding:1px 7px;font:900 14px/1.4 Nunito,system-ui,sans-serif}
 .voices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;max-height:46vh;overflow-y:auto}.voices button{padding:6px 8px;font-size:16px}.voices [aria-pressed=true]{background:var(--red)}
+.vel{margin-top:22px;text-align:start}dialog .vel{margin:4px 0 18px}.vel label{display:flex;justify-content:space-between;align-items:baseline}.vel output{font-size:22px}
+.vel input{appearance:none;-webkit-appearance:none;height:44px;padding:0;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.vel input::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#566338,#cfa75a,#a3161c);box-shadow:0 0 0 2px #f4ede4}
+.vel input::-moz-range-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#566338,#cfa75a,#a3161c);box-shadow:0 0 0 2px #f4ede4}
+.vel input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:#f4ede4;border:5px solid #cfa75a;box-shadow:0 2px 5px #0006}
+.vel input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#f4ede4;border:5px solid #cfa75a}
+.vel div{display:flex;justify-content:space-between;font-size:15px}
 /* impostor */
 .stepbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}.stepbox h1{margin:0}.stepbox>.elf{width:120px}
 .chips.three{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;margin:0}.chips.three button{font-size:17px;min-height:52px}
 .card{width:min(100%,290px);aspect-ratio:5/7;border-radius:24px;padding:12px;background:var(--gold);transition:transform .19s ease-in}.card.half{transform:perspective(900px) rotateY(90deg)}.card:active{transform:none}.card.half:active{transform:perspective(900px) rotateY(90deg)}
 .face{height:100%;border-radius:15px;background:var(--sand);color:#3a1113;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;font-size:17px}
 .face b{font-size:32px;line-height:1.1}.face em{font-style:normal;font-weight:700}.face.back{background:repeating-linear-gradient(45deg,#67181a 0 16px,#7a2022 16px 32px);color:var(--cream)}.face.back b{font-size:20px;line-height:1.25}.face.back .elf{width:96px}
+.ohnah{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.ohnah button{min-height:104px;font-size:32px;border-radius:24px}#oh{background:#566338}#nah{background:#a3161c}
 /* sorteo de equipos */
 .pick{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:16px}
 .pick h1{font-size:31px;margin-bottom:12px}
@@ -166,7 +174,11 @@ const BASE=[
  reglas:['La app sortea quién dibuja y le muestra una imagen en secreto.','Esa persona la dibuja y va dando indicaciones, sin decir qué es.','El resto dibuja siguiendo las indicaciones, sin mirar las otras hojas.','Gana quien adivine qué se está dibujando.']},
 {id:'impostor',corto:'El impostor',nombre:'El impostor',eq:0,modo:'impostor',cuenta:'Puntos',
  cosas:['1 celular para ir pasando'],
- reglas:['El celular pasa de mano en mano y cada persona da vuelta su carta en secreto.','Todos reciben la palabra y una pista muy general, menos una persona: esa carta dice "Sos impostor" y trae solo la pista.','Por turnos, cada quien dice una palabra relacionada con la palabra secreta.','Quien diga la palabra secreta pierde.','Al final votan. Si descubren al impostor, gana el resto. Si no, gana el impostor.']}
+ reglas:['El celular pasa de mano en mano y cada persona da vuelta su carta en secreto.','Todos reciben la palabra y una pista muy general, menos una persona: esa carta dice "Sos impostor" y trae solo la pista.','Por turnos, cada quien dice una palabra relacionada con la palabra secreta.','Quien diga la palabra secreta pierde.','Al final votan. Si descubren al impostor, gana el resto. Si no, gana el impostor.']},
+{id:'reto',corto:'Reto secreto',nombre:'Reto secreto',eq:0,modo:'reto',cuenta:'Puntos',
+ cosas:['Cosas que ya están en la casa'],
+ reglas:['Todos ven el reto en el celular, menos la persona que juega.','Esa persona prueba acciones hasta descubrir qué tiene que hacer.','Si hace algo cercano al reto, todos dicen "¡Oh!". Si no, dicen "Nah".','Si lo logra, suma un punto. Después juega la siguiente persona.'],
+ frases:['Besarle la pelada a Daniel','Sacarle los anteojos a Marita','Hacerle un rodete a Cata','Atarle los cordones a Juli','Hacerle upa a Dana','Hacerle masajes a Clari','Darle un abrazo por la espalda a {otro}','Bailar un vals con {otro}','Chocar los cinco con {otro}','Peinar a {otro} con los dedos','Servirle agua a {otro}','Ponerle una servilleta en la cabeza a {otro}','Sentarse en el lugar de {otro}','Sacarse una selfie con {otro}','Cantarle el feliz cumpleaños a {otro}','Taparle los ojos a {otro}','Traer una cuchara de la cocina y dársela a {otro}','Abrir la heladera y sacar algo frío','Traer papel higiénico del baño','Ponerse un repasador de capa','Tocar la estrella del árbol de Navidad','Esconder un adorno del árbol en un bolsillo','Traer una almohada y abrazarla','Apagar y prender la luz','Meterse debajo de la mesa','Pararse arriba de una silla','Abrir una puerta y saludar para afuera','Sacarse un zapato y usarlo de teléfono','Brindar con un vaso vacío','Acostarse en el piso como estrella','Caminar como pingüino hasta la cocina','Dar una vuelta entera alrededor de la mesa']}
 ];
 /* [pista muy general, palabras secretas] */
 const IMPOSTOR=[
@@ -179,9 +191,9 @@ const IMPOSTOR=[
 ['Es un personaje',['Papá Noel','El Grinch','Batman','Cenicienta','Shrek','Mickey']],
 ['Se hace con otras personas',['Bailar','Jugar al truco','Brindar','Un amigo invisible','Jugar al fútbol','Cantar']]
 ];
-const MODOS={reglas:'Solo lee las reglas',azar:'Dice frases al azar hasta "¡basta!"',frases:'Lee una frase cada vez que la pedís',secreta:'Muestra una palabra secreta, sin leerla',dibujo:'Muestra una imagen secreta para dibujar',musica:'Pone música y la corta por sorpresa',impostor:'Reparte cartas secretas con un impostor'};
+const MODOS={reglas:'Solo lee las reglas',azar:'Dice frases al azar hasta "¡basta!"',frases:'Lee una frase cada vez que la pedís',secreta:'Muestra una palabra secreta, sin leerla',dibujo:'Muestra una imagen secreta para dibujar',musica:'Pone música y la corta por sorpresa',impostor:'Reparte cartas secretas con un impostor',reto:'Muestra un reto secreto para cada persona'};
 const FORMAS=[['0','Individual, sin sorteo'],['1','Se sortea una persona'],['duelo','Parejas que se enfrentan'],['2','Equipos de 2'],['3','Equipos de 3']];
 </script>
-<script src="dibujos.js"></script>
-<script src="app.js?v=2"></script>
+<script src="dibujos.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body></html>

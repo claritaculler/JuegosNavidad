@@ -114,23 +114,30 @@ function voice(){
   if(opt.v?.startsWith('t:')&&tts)return opt.v;
   return L[0]&&(score(L[0])>=3||!tts)?'l:'+L[0].name:tts?'t:airy':'l:';
 }
+/* velocidad elegida en la barra: 1 es normal, de 0,5 a 2 */
+const speed=()=>Math.min(2,Math.max(.5,+opt.vel||1));
+const bar=()=>`<div class="vel"><label for="vel">Velocidad de la voz <output id="velo"></output></label><input id="vel" type="range" min="0.5" max="2" step="0.1" value="${speed()}"><div aria-hidden="true"><span>Más lenta</span><span>Más rápida</span></div></div>`;
+function bindBar(root,after){
+  const i=root.querySelector('#vel'),o=root.querySelector('#velo'),show=()=>{o.value=speed().toLocaleString('es-AR')+'x';i.setAttribute('aria-valuetext',o.value)};show();
+  i.oninput=()=>{opt.vel=+i.value;store.set('opt',opt);show();sfx('tick')};i.onchange=()=>after?.();
+}
 function local(text,rate,name){return new Promise(r=>{
   if(!synth)return r(false);
   const u=new SpeechSynthesisUtterance(text),v=esVoices().find(v=>v.name===name)||esVoices()[0];
   u.lang=v?.lang||'es-MX';if(v)u.voice=v;u.rate=rate;u.pitch=v&&FEM.test(v.name)?1.05:1.3;
   let began=false;const end=ok=>{clearTimeout(t);clearTimeout(s);r(ok)};
-  const t=setTimeout(()=>end(true),2500+text.length*95),s=setTimeout(()=>{if(!began&&!synth.speaking){synth.cancel();end(false)}},1800);
+  const t=setTimeout(()=>end(true),2500+text.length*95/Math.min(1,rate)),s=setTimeout(()=>{if(!began&&!synth.speaking){synth.cancel();end(false)}},1800);
   u.onstart=()=>{began=true};u.onend=()=>end(true);u.onerror=()=>end(false);
   synth.cancel();synth.speak(u);local.keep=u;
 })}
 async function say(text,rate=1){
   const id=++said;
   if(!opt.voz){await wait(900+text.length*45);return}
-  const v=voice(),mine=()=>id===said;
+  const v=voice(),mine=()=>id===said;rate=Math.min(2,Math.max(.5,rate*speed()));
   if(v[0]==='l'&&await local(text,rate,v.slice(2)))return;
   if(!mine())return;
   if(tts){
-    try{await tts.speak(text,{language:'es',rate:Math.min(1.5,rate),voice:v[0]==='t'?v.slice(2):'airy'});return}
+    try{await tts.speak(text,{language:'es',rate:Math.min(1.5,Math.max(.7,rate)),voice:v[0]==='t'?v.slice(2):'airy'});return}
     catch(e){if(!mine()||/stop/.test(e?.code||''))return;if(e?.code==='not_granted')tts=null}
   }
   const ok=v[0]==='t'&&await local(text,rate);
@@ -139,8 +146,8 @@ async function say(text,rate=1){
 function chooseVoice(){
   sfx('tap');
   const L=[...esVoices().slice(0,8).map(v=>['l:'+v.name,v.name.replace(/Microsoft |Google /,'').replace(/ -.*/,'')]),...(tts?CLAUDE.map((c,i)=>['t:'+c,'Voz de Claude '+(i+1)]):[])];
-  dlg.innerHTML=`<h2>Elegir la voz</h2><p>${L.length?'Tocá una para escucharla. Queda guardada en este teléfono.':'Este teléfono no tiene voces en español.'}</p><div class="voices">${L.map(([k,n])=>`<button data-v="${esc(k)}" aria-pressed="${k===voice()}">${esc(n)}</button>`).join('')}</div><button class="gold wide" id="vx">Listo</button>`;
-  dlg.showModal();$('#vx').onclick=()=>{quiet();sfx('tap');dlg.close()};
+  dlg.innerHTML=`<h2>Elegir la voz</h2><p>${L.length?'Tocá una para escucharla. Queda guardada en este teléfono.':'Este teléfono no tiene voces en español.'}</p><div class="voices">${L.map(([k,n])=>`<button data-v="${esc(k)}" aria-pressed="${k===voice()}">${esc(n)}</button>`).join('')}</div>${bar()}<button class="gold wide" id="vx">Listo</button>`;
+  bindBar(dlg,()=>say('Así de rápido hablo ahora.'));dlg.showModal();$('#vx').onclick=()=>{quiet();sfx('tap');dlg.close()};
   dlg.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{opt.v=b.dataset.v;opt.voz=true;store.set('opt',opt);$('#t-voz')?.setAttribute('aria-pressed',true);
     dlg.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));say('¡Hola! Soy la voz de los juegos de Navidad.')});
 }
@@ -153,7 +160,7 @@ addEventListener('pointerdown',()=>{
 /* ---------- dibujos ---------- */
 /* colores del traje; foto: ancho/alto; gorro: altura del borde, corrimiento y giro */
 const LOOK={
- daniel:['#a3161c','#7a0f14','#5c6b3c',248/360,34,0,2],clari:['#5c6b3c','#3b402c','#a3161c',287/360,34,1,0],juli:['#cfa75a','#a07c38','#a3161c',299/360,33,-1,4],
+ daniel:['#a3161c','#7a0f14','#5c6b3c',248/360,34,0,2],clari:['#5c6b3c','#3b402c','#a3161c',287/360,34,1,0],juli:['#cfa75a','#a07c38','#a3161c',270/360,31,0,4],
  marita:['#a3161c','#7a0f14','#cfa75a',305/360,30,0,9],cata:['#5c6b3c','#3b402c','#cfa75a',350/360,29,0,2],dana:['#cfa75a','#a07c38','#5c6b3c',354/360,33,1,0]};
 /* duende de cabeza grande, recortada de la foto de cada persona en cabezas/ */
 const elf=w=>{
@@ -162,7 +169,7 @@ const elf=w=>{
   <path d="M29 130q1-30 21-30t21 30z" fill="${a}"/><path d="M50 100q20 0 21 30H57q2-18-7-30z" fill="${s}"/>
   <path d="M${x+8} 74Q${x-7} 68 ${x-8} 54q10 1 17 9zM${92-x} 74Q${107-x} 68 ${108-x} 54q-10 1-17 9z" fill="#eab08a"/>
   <path d="M33 103l6 9 5-6 6 8 6-8 5 6 6-9z" fill="${collar}"/><circle cx="50" cy="121" r="2.600" fill="${collar}"/>
-  <image href="cabezas/${w}-negro.webp" x="${x}" y="22" width="${W}" height="84"/>
+  <image href="cabezas/${w==='juli'?'juli-2':w}-negro.webp" x="${x}" y="22" width="${W}" height="84"/>
   <g transform="translate(${50+hx} ${hy}) rotate(${rot}) scale(${k} ${Math.min(k,1.05)}) translate(-50 -40)"><path d="M20 40Q28 14 74 9q-4 8 6 31z" fill="${a}"/><path d="M74 9q-4 8 6 31H61Q62 21 74 9z" fill="${s}"/><path d="M44 40l5-17 9-5-3 22z" fill="${b}"/>
   <circle cx="76" cy="12" r="6.500" fill="${b==='#cfa75a'?'#f4ede4':'#cfa75a'}"/><rect x="15" y="34" width="70" height="11" rx="5.500" fill="#f4ede4"/></g></svg>`};
 const scene=`<svg class="scene" viewBox="0 0 400 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -251,6 +258,7 @@ function route(){
   const v=view();
   if(v==='nuevo')editor();
   else if(v.startsWith('cartas-')&&games().some(g=>g.id===v.slice(7)))cartas(v.slice(7));
+  else if(v.startsWith('retos-')&&games().some(g=>g.id===v.slice(6)))retos(v.slice(6));
   else if(v.startsWith('equipos-')&&games().some(g=>g.id===v.slice(8)))picker(v.slice(8));
   else if(v.startsWith('editar-')&&games().some(g=>g.id===v.slice(7)))editor(v.slice(7));
   else if(games().some(g=>g.id===v))game(v);
@@ -298,12 +306,12 @@ function game(id){
   <section class="rules"><div class="wrap">${g.cosas?.length?`<h2>Necesitamos</h2><ul class="need">${g.cosas.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
   <h2>Reglas</h2><ol>${(g.reglas||[]).map(r=>`<li><span>${esc(r)}</span></li>`).join('')}</ol><button class="wide" id="read">Escuchar las reglas</button></div></section>
   ${g.eq!=0?'<section class="play"><div class="wrap" id="teams"></div></section>':''}
-  ${m==='impostor'?'<section class="play"><div class="wrap"><h2>A jugar</h2><button class="gold wide" id="deal">Repartir las cartas</button></div></section>':''}
-  ${can||g.seg?`<section class="play" style="${g.eq!=0?'padding-top:0':''}"><div class="wrap"><h2>A jugar</h2>${can?`<div class="phrase" id="ph" aria-live="polite">${first}</div><div class="row"><button class="gold" id="next">${btn}</button><button id="alt" hidden></button></div>`:''}
+  ${m==='impostor'||m==='reto'?`<section class="play"><div class="wrap"><h2>A jugar</h2><button class="gold wide" id="deal">${m==='reto'?'Empezar los retos':'Repartir las cartas'}</button></div></section>`:''}
+  ${can||g.seg?`<section class="play" style="${g.eq!=0?'padding-top:0':''}"><div class="wrap"><h2>A jugar</h2>${can?`<div class="phrase" id="ph" aria-live="polite">${first}</div><div class="row"><button class="gold" id="next">${btn}</button><button id="alt" hidden></button></div>${m==='azar'?bar():''}`:''}
   ${g.seg?`<div class="clock"><output id="clk"></output><button id="tm" class="${can?'':'gold'}">Iniciar tiempo</button></div>`:''}</div></section>`:''}
   <section class="win"><div class="wrap" id="win"></div></section></div>`;
   bindToggles();paintTeams(id);paintWin(id);
-  if($('#deal'))$('#deal').onclick=()=>{sfx('open');go('cartas-'+id)};
+  if($('#deal'))$('#deal').onclick=()=>{sfx('open');go((m==='reto'?'retos-':'cartas-')+id)};
   $('#back').onclick=()=>{sfx('back');go('')};
   let run=0,alive=true;
   const rb=$('#read');
@@ -343,7 +351,7 @@ function game(id){
         const next=x=>fr[(fr.indexOf(x)+1)%fr.length],o=fr.filter(f=>!(f===a&&(f===b||Math.random()<.8))&&!(a&&f===next(a)&&(b===''||a===next(b)||Math.random()<.5)));
         const f=(o.length?o:fr)[Math.random()*(o.length||fr.length)|0];b=a;a=f;
         const q=Math.min(1,speedUp?fast*.4+i/n*.7:fast);
-        text(f);await say(f,1+q*.45);if(!ok())return;await wait((1-q)*900+Math.random()*350)}
+        text(f);await say(f,.85+q*.2);if(!ok())return;await wait((900+(1-q)*1300+Math.random()*400)/speed())}
       if(!ok())return;text('¡BASTA!');ph.style.background='#cfa75a';await say('¡Basta!',1.2);
       if(!ok()){ph.style.background='';return}sfx('end');nx.textContent='Otra ronda';delete nx.dataset.on;setTimeout(()=>{ph.style.background=''},1500)},
     frases(){const[q,r]=draw(fr).split('|').map(s=>s.trim());halt();stopT();sfx('card');text(q);say(q);
@@ -362,6 +370,7 @@ function game(id){
       await wait(7000+Math.random()*17000);if(!alive||my!==run)return;
       halt();const f=fr[0]||'¡Alto!';text(f);sfx('end');say(f);nx.textContent='Otra ronda'}
   };
+  if(m==='azar')bindBar(app);
   let kind=-1,now;const pic=()=>{ph.innerHTML=now[1]+`<span>${now[0]}</span>`;ph.classList.add('pic');nx.dataset.on=1;nx.textContent='Ocultar imagen';showAlt('')};
   nx.onclick=()=>ACT[m]();
 }
@@ -456,6 +465,54 @@ function cartas(id){
   }
   start();
 }
+/* ---------- reto secreto ---------- */
+function retos(id){
+  const g=games().find(x=>x.id===id);let inn=new Set(store.get('presentes',ALL)),live=true;stopGame=()=>{live=false};
+  if(inn.size<3)inn=new Set(ALL);
+  app.innerHTML=`<div class="wrap pick"><header><button class="link" id="back" style="text-align:start">Volver al juego</button>${toggles()}</header><div id="st" class="stepbox"></div></div>`;
+  bindToggles();$('#back').onclick=()=>{sfx('back');go(id)};
+  const st=$('#st');let order,won=[],used=store.get('retos',[]),reto;
+  /* un reto que no nombre a quien juega ni a alguien que no está */
+  const pickReto=w=>{
+    const ok=t=>!ALL.some(x=>(x===w||!inn.has(x))&&new RegExp('(^|[^\\p{L}])'+GENTE[x]+'($|[^\\p{L}])','iu').test(t));
+    const all=(g.frases||[]).filter(ok);let free=all.filter(t=>!used.includes(t));
+    if(!free.length){used=used.filter(t=>!all.includes(t));free=all}
+    if(!free.length)return'Aplaudir tres veces';
+    const t=free[Math.random()*free.length|0],others=order.filter(x=>x!==w);used.push(t);store.set('retos',used);
+    return t.replaceAll('{otro}',()=>GENTE[others[Math.random()*others.length|0]]);
+  };
+  function start(){
+    st.innerHTML=`<h1>¿Quiénes juegan?</h1><div class="chips three">${ALL.map(w=>`<button data-w="${w}" aria-pressed="${inn.has(w)}">${GENTE[w]}</button>`).join('')}</div><p>Cada persona tiene un turno para adivinar su reto. El orden sale al azar.</p><button class="gold wide" id="nx">Empezar</button>`;
+    st.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(inn.has(w)&&inn.size<4)return toast('Hacen falta al menos 3 personas.');inn.has(w)?inn.delete(w):inn.add(w);store.set('presentes',[...inn]);b.setAttribute('aria-pressed',inn.has(w));sfx('tap')});
+    $('#nx').onclick=()=>{order=shuffle(ALL.filter(w=>inn.has(w)));won=[];setWin(id,[]);sfx('open');away(0)};
+  }
+  function away(i){
+    if(i===order.length)return end();
+    const w=order[i];reto=pickReto(w);
+    st.innerHTML=`${elf(w)}<h1>Le toca a ${GENTE[w]}</h1><p>Turno ${i+1} de ${order.length}. ${GENTE[w]} se aleja y no mira. El resto se junta para ver el reto.</p><button class="gold wide" id="nx">Ya se alejó, ver el reto</button>`;
+    say(`Le toca a ${GENTE[w]}. Alejate y no mires.`);
+    $('#nx').onclick=()=>{sfx('card');quiet();show(i)};
+  }
+  function show(i){
+    const w=order[i];
+    st.innerHTML=`<h1>Que ${GENTE[w]} no mire</h1><div class="card"><span class="face"><small>${GENTE[w]} tiene que</small><b style="font-size:27px">${esc(reto)}</b></span></div><div class="row" style="width:100%"><button class="ghost" id="ot">Cambiar reto</button><button class="gold" id="nx">Ocultar y jugar</button></div>`;
+    $('#ot').onclick=()=>{sfx('card');reto=pickReto(w);show(i)};
+    $('#nx').onclick=()=>{sfx('open');play1(i)};
+  }
+  function play1(i){
+    const w=order[i];
+    st.innerHTML=`${elf(w)}<h1>¡A probar, ${GENTE[w]}!</h1><p>Si se acerca al reto, todos dicen "¡Oh!". Si no, dicen "Nah".</p><div class="ohnah"><button id="oh">¡Oh!</button><button id="nah">Nah</button></div><div class="row" style="width:100%"><button class="ghost" id="no">Se rinde</button><button class="gold" id="si">¡Lo logró!</button></div>`;
+    say(`¡Vení, ${GENTE[w]}! Adiviná tu reto.`);
+    $('#oh').onclick=()=>{sfx('point');say('¡Oh!')};$('#nah').onclick=()=>{sfx('beep');say('Naah')};
+    const done=ok=>{quiet();if(ok){won.push(w);setWin(id,won);sfx('win');confetti()}else sfx('back');
+      st.innerHTML=`${elf(w)}<h1>${ok?`¡Punto para ${GENTE[w]}!`:'Esta vez no salió'}</h1><p>El reto era: <b>${esc(reto)}</b>.</p><button class="gold wide" id="nx">${i+1<order.length?'Siguiente turno':'Ver el resultado'}</button>`;
+      if(ok)setTimeout(()=>{if(live)say(`¡Punto para ${GENTE[w]}!`)},700);
+      $('#nx').onclick=()=>{sfx('tap');away(i+1)}};
+    $('#si').onclick=()=>done(true);$('#no').onclick=()=>done(false);
+  }
+  function end(){sfx('done');go(id)}
+  start();
+}
 /* ---------- sorteo con los dedos ---------- */
 function picker(id){
   const g=games().find(x=>x.id===id),duel=g.eq==='duelo';
@@ -527,7 +584,7 @@ function editor(id){
   <button class="gold wide">Guardar juego</button>${old?'<button type="button" class="ghost" id="del">Quitar de la ruleta</button>':''}</form></div>`;
   bindToggles();
   const val=()=>Object.fromEntries(['nombre','cosas','reglas','eq','modo','frases','seg'].map(k=>[k,$('#f-'+k).value]));
-  const hint=()=>{const m=$('#f-modo').value;$('#lf').style.display=m==='reglas'||m==='dibujo'||m==='impostor'?'none':'';$('#hf').textContent=m==='frases'?'Una por línea. Para una trivia escribí: pregunta | respuesta':m==='musica'?'Lo que dice cuando la música para.':'Una por línea.'};
+  const hint=()=>{const m=$('#f-modo').value;$('#lf').style.display=m==='reglas'||m==='dibujo'||m==='impostor'?'none':'';$('#hf').textContent=m==='reto'?'Un reto por línea. Donde escribas {otro}, la app pone a otra persona al azar.':m==='frases'?'Una por línea. Para una trivia escribí: pregunta | respuesta':m==='musica'?'Lo que dice cuando la música para.':'Una por línea.'};
   hint();$('#f').oninput=()=>{hint();store.set(key,val())};
   $('#back').onclick=()=>{sfx('back');store.set(key,null);go(id||'')};
   $('#f').onsubmit=e=>{e.preventDefault();const x=val(),L=s=>s.split('\n').map(t=>t.trim()).filter(Boolean);
