@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Ruleta de juegos navideños</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--red:#67181a;--deep:#4a1012;--green:#3b402c;--pine:#2b2f20;--gold:#cfa75a;--cream:#f4ede4;--sand:#e1d5c1;--gray:#8f8f8f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--red)}
+body{margin:0;min-height:100vh;background:var(--red);color:var(--cream);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer;min-height:48px;border-radius:14px;padding:10px 18px;font-weight:900;background:var(--pine);color:var(--cream);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gold{background:linear-gradient(#e0bd77,#c49a4b);color:#2f1408;box-shadow:0 4px 0 #7d5e28}
+.gold:active{box-shadow:0 2px 0 #7d5e28}
+.ghost{background:none;box-shadow:inset 0 0 0 2px #f4ede480}
+.wrap{max-width:560px;margin:auto;padding-inline:18px}
+header{display:flex;align-items:center;gap:8px;padding-block:12px}
+header>:first-child{flex:1}
+.round{width:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--deep)}
+.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.round[aria-pressed=false]{color:#d9aca3}
+.round[aria-pressed=true] .off{display:none}
+.round[aria-pressed=false] .on{display:none}
+/* inicio */
+.home h1{font-size:clamp(29px,8.4vw,42px)}
+.stage{position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.wheelbox{position:relative;width:min(100%,430px);margin:-4px auto 0}
+.wheelbox svg{display:block;width:100%}
+#wh{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-6px;border-radius:50%}#wh:active{cursor:grabbing}
+.hint{position:relative;text-align:center;color:#3a1113;font-weight:900;font-size:18px;padding:20px 0 26px}
+#disk text{font:900 13px Nunito,system-ui,sans-serif}
+.spin{position:relative;display:block;width:min(100%,340px);margin:12px auto 26px;min-height:62px;font-size:23px}
+.bulb{fill:#f8ecd0}.spinning .bulb:nth-child(odd){animation:bl .35s steps(2) infinite}.spinning .bulb:nth-child(even){animation:bl .35s .17s steps(2) infinite}
+@keyframes bl{50%{fill:#b3282a}}
+.list{background:var(--green);padding-block:28px 40px}
+.list h2{font:900 25px/1.2 Nunito,system-ui,sans-serif;margin-bottom:4px}
+.list ul{list-style:none;margin:14px 0 20px;padding:0}
+.list li button{width:100%;display:flex;align-items:center;gap:14px;background:none;border-radius:0;text-align:start;padding:12px 0;border-bottom:1px solid #ffffff2e}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--gold)}
+.list li span:nth-child(2){flex:1}
+.list li small{font-size:14px;font-weight:700}
+.list li .hecho{color:#b9bbaf;text-decoration:line-through}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>button{flex:1 1 140px}
+.rank{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;margin-inline:-8px}
+.rank svg{width:114%;max-width:84px;display:block;margin-inline:-7%}
+.rank b{display:block;font-size:14px;line-height:1.2}
+.rank strong{font-weight:900;font-size:25px;line-height:1.15;color:var(--gold)}
+.turn{position:relative;text-align:center;font-weight:900;font-size:19px;padding:8px 0 10px}
+/* juego */
+.game h1{font-size:clamp(30px,8.8vw,46px);margin:8px 0 18px}
+.rules{background:var(--green);padding-block:26px 30px}
+.rules h2,.play h2,.win h2{font-size:27px;margin-bottom:12px}
+ol{margin:0 0 20px;padding:0;list-style:none;counter-reset:n}
+ol li{counter-increment:n;display:grid;grid-template-columns:38px 1fr;padding:7px 0}
+ol li::before{content:counter(n);font:400 27px/1 "Berkshire Swash",Georgia,serif;color:var(--gold)}
+.play{padding-block:28px}
+.phrase{background:var(--sand);color:#3a1113;border-radius:20px;padding:24px 20px;min-height:142px;display:grid;place-content:center;text-align:center;font-weight:900;font-size:23px;line-height:1.25;margin-bottom:14px;gap:10px;overflow-wrap:anywhere}
+.phrase em{font-style:normal;color:#3b402c}
+.clock{display:flex;align-items:center;gap:16px;margin-top:22px}
+.clock output{font:900 52px/1 Nunito,system-ui,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2.3em}
+.clock button{flex:1}
+.win{background:var(--pine);padding-block:28px 40px}
+.need{list-style:none;margin:0 0 24px;padding:0}.need li{padding:5px 0 5px 26px;position:relative}
+.need li::before{content:"";position:absolute;left:3px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.team{border-radius:18px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.team .elf{width:52px;flex:none}.team b{flex:1;line-height:1.2}
+.team small{display:block;font-weight:700;font-size:14px}
+.rojo{background:#a3161c;color:#fff}.verde{background:#566338;color:#fff}.dorado{background:#cfa75a;color:#2f1408}
+.ent{border-radius:18px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.solo{background:var(--green)}
+.ent>div:first-child{display:flex;align-items:center;gap:10px;line-height:1.2;font-weight:900}
+.ent>div:first-child small{display:block;font-weight:700;font-size:14px}
+.ent .elf{width:50px;flex:none}
+.cnt{display:flex;align-items:center}.cnt button{width:46px;min-height:46px;padding:0;font-size:25px;line-height:1;border-radius:50%;background:#26080955;color:inherit}
+.cnt output{min-width:44px;text-align:center;font-weight:900;font-size:28px;font-variant-numeric:tabular-nums}
+.ent .gano{grid-column:1/-1;min-height:44px;padding-block:6px;background:#26080955;color:inherit}
+.ent .gano[aria-pressed=true]{background:#f4ede4;color:#3a1113}
+.ent.solo{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:7px 10px}.ent.solo .gano{grid-column:auto;padding-inline:12px}.ent.solo .cnt button{width:44px;min-height:44px}.ent.solo output{min-width:34px;font-size:24px}
+.pic svg{width:min(210px,60vw);display:block;margin:auto}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tiles.two{grid-template-columns:1fr 1fr;margin-bottom:14px}
+.tile{background:var(--green);display:grid;justify-items:center;gap:2px;padding:10px 4px 8px}.tile .elf{width:84px}.tile small{font-size:14px;min-height:21px;font-weight:900}
+.tile[aria-pressed=true]{background:var(--gold);color:#2f1408}
+.note{font-size:15px;margin:4px 0 18px}
+.rank.tot{margin:0}.rank.tot>div{position:relative}.rank i{position:absolute;top:-4px;right:0;background:var(--cream);color:#3a1113;border-radius:99px;padding:1px 7px;font:900 14px/1.4 Nunito,system-ui,sans-serif}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;max-height:46vh;overflow-y:auto}.voices button{padding:6px 8px;font-size:16px}.voices [aria-pressed=true]{background:var(--red)}
+/* impostor */
+.stepbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}.stepbox h1{margin:0}.stepbox>.elf{width:120px}
+.chips.three{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;margin:0}.chips.three button{font-size:17px;min-height:52px}
+.card{width:min(100%,290px);aspect-ratio:5/7;border-radius:24px;padding:12px;background:var(--gold);transition:transform .19s ease-in}.card.half{transform:perspective(900px) rotateY(90deg)}.card:active{transform:none}.card.half:active{transform:perspective(900px) rotateY(90deg)}
+.face{height:100%;border-radius:15px;background:var(--sand);color:#3a1113;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;font-size:17px}
+.face b{font-size:32px;line-height:1.1}.face em{font-style:normal;font-weight:700}.face.back{background:repeating-linear-gradient(45deg,#67181a 0 16px,#7a2022 16px 32px);color:var(--cream)}.face.back b{font-size:20px;line-height:1.25}.face.back .elf{width:96px}
+/* sorteo de equipos */
+.pick{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:16px}
+.pick h1{font-size:31px;margin-bottom:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;background:var(--deep);border-radius:16px;padding:5px;margin-bottom:10px}
+.seg button{min-height:44px;padding:4px;background:none;font-size:16px;line-height:1.15}.seg [aria-pressed=true]{background:var(--gold);color:#2f1408}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.chips button{min-height:44px;padding:4px 0;font-size:14px;background:var(--green)}.chips [aria-pressed=false]{background:none;box-shadow:inset 0 0 0 2px #f4ede455;text-decoration:line-through}
+#pad{position:relative;flex:1;min-height:360px;background:var(--sand);color:#3a1113;border-radius:26px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 0 0 5px var(--gold)}
+#call{text-align:center;font-size:16px;padding:2px 0 14px;min-height:84px}
+#call b{display:block;font:400 33px/1.1 "Berkshire Swash",Georgia,serif;color:var(--gold)}
+.mark{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;pointer-events:none;background:#cbbb9f;color:#3a1113;transition:background .12s,transform .25s;box-shadow:0 0 0 7px #ffffffb0}
+.mark.on{transform:scale(1.12)}.mark.rojo{background:#a3161c;color:#fff}.mark.verde{background:#566338;color:#fff}.mark.dorado{background:#cfa75a}.mark.off{opacity:.45}
+#res{margin-top:14px}#res:empty{display:none}
+.wide{width:100%;min-height:58px;font-size:20px}
+.dance svg.elf{animation:dn .5s ease-in-out infinite alternate}
+@keyframes dn{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-5px)}}
+.link{background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:6px}
+/* editor */
+form{display:grid;gap:18px;padding-block:8px 40px}
+label{display:grid;gap:6px;font-weight:900}
+label small{font-weight:500;font-size:15px}
+input,textarea,select{width:100%;font-weight:500;font-size:17px;background:var(--cream);color:#33100f;border:0;border-radius:12px;padding:12px;color-scheme:light}
+textarea{min-height:130px;resize:vertical}
+dialog{border:0;border-radius:26px;background:var(--sand);color:#3a1113;padding:26px 22px;width:min(90vw,400px);text-align:center;box-shadow:0 0 0 6px var(--gold)}
+dialog::backdrop{background:#260809c9}
+dialog h2{font-size:36px;margin:6px 0 10px;color:var(--red)}
+dialog .elf{width:96px}
+dialog .row{margin-top:20px}
+dialog .ghost{box-shadow:inset 0 0 0 2px #3a1113;color:#3a1113}
+#toast{position:fixed;inset:auto 16px 18px;margin:auto;max-width:460px;background:#260809;color:#fff;border-radius:14px;padding:10px 16px;display:flex;align-items:center;gap:10px;z-index:9;font-weight:700}
+#toast[hidden]{display:none}#toast span{flex:1}#toast button{background:none;color:var(--gold);padding-inline:8px}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<canvas id="conf" aria-hidden="true"></canvas>
+<script>
+/* eq: 0 cada quien juega solo | 1 se sortea una persona | 2 y 3 equipos | 'duelo' parejas que se enfrentan
+   modo: lo que hace el asistente, ver MODOS. cuenta: qué se suma en el contador */
+const GENTE={daniel:'Daniel',clari:'Clari',juli:'Juli',marita:'Marita',cata:'Cata',dana:'Dana'};
+const BASE=[
+{id:'buzo',corto:'Buzo y globo',nombre:'Ponerse el buzo antes de que caiga el globo',eq:2,modo:'reglas',cuenta:'Puntos',
+ cosas:['3 globos','3 buzos'],
+ reglas:['Lanzá el globo al aire y ponete el buzo antes de que caiga.','El globo no se puede caer.','Primero pasa una persona del equipo y luego la otra.']},
+{id:'vela',corto:'Soplar la vela',nombre:'Soplar la vela con un plato en la boca',eq:2,modo:'reglas',cuenta:'Puntos',
+ cosas:['3 platos para la boca','3 velas largas, cada una centrada en otro plato'],
+ reglas:['Una persona del equipo sostiene la vela, desde lejos.','La otra tiene que apagarla soplando con un plato en la boca.']},
+{id:'adorno',corto:'Adorno en el vaso',nombre:'Poner el adorno navideño en el vaso',eq:2,modo:'reglas',cuenta:'Puntos',
+ cosas:['3 adornos navideños','3 vasos','3 hilos para atar a la cintura'],
+ reglas:['El vaso cuelga de un hilo atado a la cintura.','Hay que meter el adorno en el vaso sin usar las manos.','Primero pasa una persona del equipo y luego la otra. Gana el equipo que termina antes.']},
+{id:'mix',corto:'Mix & match',nombre:'Mix & match',eq:3,modo:'reglas',cuenta:'Intentos',
+ cosas:['5 objetos distintos, repetidos en dos juegos iguales','2 cajas'],
+ reglas:['Dos participantes tratan de adivinar el orden de los objetos.','Una persona del equipo contrario controla si coinciden o no.','Gana quien lo saque en menos intentos.']},
+{id:'pie',corto:'Comida atada al pie',nombre:'Comer algo atado a tu pie',eq:3,modo:'reglas',cuenta:'Puntos',
+ cosas:['3 cintas','3 rodajas de algo, atadas a las cintas','3 sillas','1 palo largo'],
+ reglas:['Tres personas se sientan en fila y se atan un lazo al pie. En la otra punta cuelga la comida.','La cinta pasa por encima del palo, que va sobre sus cabezas. Lo sostienen dos personas del otro equipo.','Moviendo el pie, cada quien intenta comer lo que cuelga.','Gana quien coma antes el alimento.']},
+{id:'hombros',corto:'Hombros, pies… ¡basta!',nombre:'Hombros, pies, rodillas, cabeza, ¡basta!',eq:'duelo',modo:'azar',cuenta:'Puntos',
+ cosas:['1 vaso de plástico para agarrar'],
+ reglas:['Dos personas se enfrentan con el vaso en el centro.','El asistente dice partes del cuerpo al azar y cada quien se las toca.','Cuando diga "¡basta!", hay que agarrar el vaso. Gana quien lo agarre primero.'],
+ frases:['Hombros','Pies','Rodillas','Cabeza']},
+{id:'felizn',corto:'Feliz Navidad',nombre:'Soplar velas diciendo "Feliz Navidad"',eq:0,modo:'reglas',cuenta:'Velas',
+ cosas:['Velas chiquitas'],
+ reglas:['Cada persona dice "Feliz Navidad" frente a las velas.','Gana quien apague más velas.']},
+{id:'dibujo',corto:'Dibujo sin ver',nombre:'Dibujo sin ver',eq:1,modo:'dibujo',cuenta:'Puntos',
+ cosas:['6 lapiceras','6 hojas'],
+ reglas:['La app sortea quién dibuja y le muestra una imagen en secreto.','Esa persona la dibuja y va dando indicaciones, sin decir qué es.','El resto dibuja siguiendo las indicaciones, sin mirar las otras hojas.','Gana quien adivine qué se está dibujando.']},
+{id:'impostor',corto:'El impostor',nombre:'El impostor',eq:0,modo:'impostor',cuenta:'Puntos',
+ cosas:['1 celular para ir pasando'],
+ reglas:['El celular pasa de mano en mano y cada persona da vuelta su carta en secreto.','Todos reciben la palabra y una pista muy general, menos una persona: esa carta dice "Sos impostor" y trae solo la pista.','Por turnos, cada quien dice una palabra relacionada con la palabra secreta.','Quien diga la palabra secreta pierde.','Al final votan. Si descubren al impostor, gana el resto. Si no, gana el impostor.']}
+];
+/* [pista muy general, palabras secretas] */
+const IMPOSTOR=[
+['Se come',['Pan dulce','Turrón','Vitel toné','Asado','Empanada','Pizza','Helado','Sandía','Milanesa','Alfajor']],
+['Es un lugar',['La playa','El supermercado','El aeropuerto','El cine','La escuela','El Polo Norte','El hospital','La montaña']],
+['Es un animal',['Reno','Pingüino','Elefante','Carpincho','Tortuga','Caballo','Tiburón','Loro']],
+['Está en una casa',['Heladera','Ventilador','Espejo','Almohada','Escalera','Lavarropas','Árbol de Navidad','Chimenea']],
+['Se usa',['Paraguas','Anteojos','Ojotas','Tijera','Valija','Gorro','Bicicleta','Reloj']],
+['Pasa una vez por año',['Nochebuena','Cumpleaños','Año Nuevo','Reyes Magos','Carnaval','Pascua']],
+['Es un personaje',['Papá Noel','El Grinch','Batman','Cenicienta','Shrek','Mickey']],
+['Se hace con otras personas',['Bailar','Jugar al truco','Brindar','Un amigo invisible','Jugar al fútbol','Cantar']]
+];
+const MODOS={reglas:'Solo lee las reglas',azar:'Dice frases al azar hasta "¡basta!"',frases:'Lee una frase cada vez que la pedís',secreta:'Muestra una palabra secreta, sin leerla',dibujo:'Muestra una imagen secreta para dibujar',musica:'Pone música y la corta por sorpresa',impostor:'Reparte cartas secretas con un impostor'};
+const FORMAS=[['0','Individual, sin sorteo'],['1','Se sortea una persona'],['duelo','Parejas que se enfrentan'],['2','Equipos de 2'],['3','Equipos de 3']];
+</script>
+<script src="dibujos.js"></script>
+<script src="app.js"></script>
+</body></html>
