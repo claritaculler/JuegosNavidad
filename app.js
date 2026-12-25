@@ -9,7 +9,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('navidad-'+k))?
 /* ---------- estado ---------- */
 let S={done:{},teams:{},cnt:{},win:{},...store.get('cena',{})}, mine=store.get('juegos2',{}), opt=store.get('opt',{son:true,voz:true});
 /* S.win[juego]={k:[equipos o personas marcados],w:[personas que suman un punto],n:'equipo rojo'}; S.done[juego]={w,n}; S.teams[juego]=[[personas],…]; S.cnt[juego]={rojo:2} */
-const FUERA=['adorno','pie'];
+const FUERA=['adorno','pie','buzo'];
 const COL=['rojo','verde','dorado'], ALL=Object.keys(GENTE);
 const names=a=>a.map(x=>GENTE[x]).join(' y ').replace(/ y (?=.* y )/g,', ');
 const games=()=>{
