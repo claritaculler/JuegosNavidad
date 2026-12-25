@@ -172,6 +172,9 @@ const BASE=[
 {id:'dibujo',corto:'Dibujo sin ver',nombre:'Dibujo sin ver',eq:1,modo:'dibujo',cuenta:'Puntos',
  cosas:['6 lapiceras','6 hojas'],
  reglas:['La app sortea quién dibuja y le muestra una imagen en secreto.','Esa persona la dibuja y va dando indicaciones, sin decir qué es.','El resto dibuja siguiendo las indicaciones, sin mirar las otras hojas.','Gana quien adivine qué se está dibujando.']},
+{id:'impostor',corto:'El impostor',nombre:'El impostor',eq:0,modo:'impostor',cuenta:'Puntos',
+ cosas:['1 celular para ir pasando'],
+ reglas:['El celular pasa de mano en mano y cada persona da vuelta su carta en secreto.','Todos reciben la palabra y una pista muy general, menos una persona: esa carta dice "Sos impostor" y trae solo la pista.','Por turnos, cada quien dice una palabra relacionada con la palabra secreta.','Quien diga la palabra secreta pierde.','Al final votan. Si descubren al impostor, gana el resto. Si no, gana el impostor.']},
 {id:'reto',corto:'Reto secreto',nombre:'Reto secreto',eq:0,modo:'reto',cuenta:'Puntos',
  cosas:['Cosas que ya están en la casa'],
  reglas:['Todos ven el reto en el celular, menos la persona que juega.','Esa persona prueba acciones hasta descubrir qué tiene que hacer.','Si hace algo cercano al reto, todos dicen "¡Oh!". Si no, dicen "Nah".','Si lo logra, suma un punto. Después juega la siguiente persona.'],
@@ -188,9 +191,9 @@ const IMPOSTOR=[
 ['Es un personaje',['Papá Noel','El Grinch','Batman','Cenicienta','Shrek','Mickey']],
 ['Se hace con otras personas',['Bailar','Jugar al truco','Brindar','Un amigo invisible','Jugar al fútbol','Cantar']]
 ];
-const MODOS={reglas:'Solo lee las reglas',azar:'Dice frases al azar hasta "¡basta!"',frases:'Lee una frase cada vez que la pedís',secreta:'Muestra una palabra secreta, sin leerla',dibujo:'Muestra una imagen secreta para dibujar',musica:'Pone música y la corta por sorpresa',reto:'Muestra un reto secreto para cada persona'};
+const MODOS={reglas:'Solo lee las reglas',azar:'Dice frases al azar hasta "¡basta!"',frases:'Lee una frase cada vez que la pedís',secreta:'Muestra una palabra secreta, sin leerla',dibujo:'Muestra una imagen secreta para dibujar',musica:'Pone música y la corta por sorpresa',impostor:'Reparte cartas secretas con un impostor',reto:'Muestra un reto secreto para cada persona'};
 const FORMAS=[['0','Individual, sin sorteo'],['1','Se sortea una persona'],['duelo','Parejas que se enfrentan'],['2','Equipos de 2'],['3','Equipos de 3']];
 </script>
-<script src="dibujos.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="dibujos.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body></html>
