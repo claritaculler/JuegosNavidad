@@ -153,15 +153,15 @@ const BASE=[
 {id:'vela',corto:'Soplar la vela',nombre:'Soplar la vela con un plato en la boca',eq:2,modo:'reglas',cuenta:'Puntos',
  cosas:['3 platos para la boca','3 velas largas, cada una centrada en otro plato'],
  reglas:['Una persona del equipo sostiene la vela, desde lejos.','La otra tiene que apagarla soplando con un plato en la boca.']},
-{id:'adorno',corto:'Adorno en el vaso',nombre:'Poner el adorno navideño en el vaso',eq:2,modo:'reglas',cuenta:'Puntos',
- cosas:['3 adornos navideños','3 vasos','3 hilos para atar a la cintura'],
- reglas:['El vaso cuelga de un hilo atado a la cintura.','Hay que meter el adorno en el vaso sin usar las manos.','Primero pasa una persona del equipo y luego la otra. Gana el equipo que termina antes.']},
+{id:'arbol',corto:'Decorar el árbol',nombre:'Decorar el árbol',eq:2,modo:'reglas',cuenta:'Puntos',
+ cosas:['3 vendas o pañuelos para los ojos','3 tiras de luces','Brillos para cada equipo'],
+ reglas:['Una persona del equipo se venda los ojos. La otra es el árbol y se queda quieta.','Cuando empieza el juego, quien tiene los ojos vendados decora a su árbol: primero las luces y después los brillos.','Gana el equipo que termina primero de decorar.']},
 {id:'mix',corto:'Mix & match',nombre:'Mix & match',eq:3,modo:'reglas',cuenta:'Intentos',
  cosas:['5 objetos distintos, repetidos en dos juegos iguales','2 cajas'],
  reglas:['Dos participantes tratan de adivinar el orden de los objetos.','Una persona del equipo contrario controla si coinciden o no.','Gana quien lo saque en menos intentos.']},
-{id:'pie',corto:'Comida atada al pie',nombre:'Comer algo atado a tu pie',eq:3,modo:'reglas',cuenta:'Puntos',
- cosas:['3 cintas','3 rodajas de algo, atadas a las cintas','3 sillas','1 palo largo'],
- reglas:['Tres personas se sientan en fila y se atan un lazo al pie. En la otra punta cuelga la comida.','La cinta pasa por encima del palo, que va sobre sus cabezas. Lo sostienen dos personas del otro equipo.','Moviendo el pie, cada quien intenta comer lo que cuelga.','Gana quien coma antes el alimento.']},
+{id:'pata',corto:'Agarrar la pata',nombre:'Agarrar la pata',eq:2,modo:'reglas',cuenta:'Puntos',
+ cosas:['1 objeto para apoyar en el piso','Algo para marcar la línea de salida y hasta dónde llegó cada equipo'],
+ reglas:['Una persona del equipo le agarra la pata a la otra, detrás de la línea de salida.','Sin que le suelten la pata, la otra persona se estira y deja el objeto lo más lejos que pueda. No vale tirarlo.','Se marca hasta dónde llegó y pasa el equipo siguiente.','Gana el equipo que deja el objeto más lejos.']},
 {id:'hombros',corto:'Hombros, pies… ¡basta!',nombre:'Hombros, pies, rodillas, cabeza, ¡basta!',eq:'duelo',modo:'azar',cuenta:'Puntos',
  cosas:['1 vaso de plástico para agarrar'],
  reglas:['Dos personas se enfrentan con el vaso en el centro.','El asistente dice partes del cuerpo al azar y cada quien se las toca.','Cuando diga "¡basta!", hay que agarrar el vaso. Gana quien lo agarre primero.'],
@@ -172,9 +172,6 @@ const BASE=[
 {id:'dibujo',corto:'Dibujo sin ver',nombre:'Dibujo sin ver',eq:1,modo:'dibujo',cuenta:'Puntos',
  cosas:['6 lapiceras','6 hojas'],
  reglas:['La app sortea quién dibuja y le muestra una imagen en secreto.','Esa persona la dibuja y va dando indicaciones, sin decir qué es.','El resto dibuja siguiendo las indicaciones, sin mirar las otras hojas.','Gana quien adivine qué se está dibujando.']},
-{id:'impostor',corto:'El impostor',nombre:'El impostor',eq:0,modo:'impostor',cuenta:'Puntos',
- cosas:['1 celular para ir pasando'],
- reglas:['El celular pasa de mano en mano y cada persona da vuelta su carta en secreto.','Todos reciben la palabra y una pista muy general, menos una persona: esa carta dice "Sos impostor" y trae solo la pista.','Por turnos, cada quien dice una palabra relacionada con la palabra secreta.','Quien diga la palabra secreta pierde.','Al final votan. Si descubren al impostor, gana el resto. Si no, gana el impostor.']},
 {id:'reto',corto:'Reto secreto',nombre:'Reto secreto',eq:0,modo:'reto',cuenta:'Puntos',
  cosas:['Cosas que ya están en la casa'],
  reglas:['Todos ven el reto en el celular, menos la persona que juega.','Esa persona prueba acciones hasta descubrir qué tiene que hacer.','Si hace algo cercano al reto, todos dicen "¡Oh!". Si no, dicen "Nah".','Si lo logra, suma un punto. Después juega la siguiente persona.'],
@@ -191,9 +188,9 @@ const IMPOSTOR=[
 ['Es un personaje',['Papá Noel','El Grinch','Batman','Cenicienta','Shrek','Mickey']],
 ['Se hace con otras personas',['Bailar','Jugar al truco','Brindar','Un amigo invisible','Jugar al fútbol','Cantar']]
 ];
-const MODOS={reglas:'Solo lee las reglas',azar:'Dice frases al azar hasta "¡basta!"',frases:'Lee una frase cada vez que la pedís',secreta:'Muestra una palabra secreta, sin leerla',dibujo:'Muestra una imagen secreta para dibujar',musica:'Pone música y la corta por sorpresa',impostor:'Reparte cartas secretas con un impostor',reto:'Muestra un reto secreto para cada persona'};
+const MODOS={reglas:'Solo lee las reglas',azar:'Dice frases al azar hasta "¡basta!"',frases:'Lee una frase cada vez que la pedís',secreta:'Muestra una palabra secreta, sin leerla',dibujo:'Muestra una imagen secreta para dibujar',musica:'Pone música y la corta por sorpresa',reto:'Muestra un reto secreto para cada persona'};
 const FORMAS=[['0','Individual, sin sorteo'],['1','Se sortea una persona'],['duelo','Parejas que se enfrentan'],['2','Equipos de 2'],['3','Equipos de 3']];
 </script>
-<script src="dibujos.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="dibujos.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>

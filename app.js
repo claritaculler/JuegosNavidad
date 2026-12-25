@@ -9,16 +9,18 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('navidad-'+k))?
 /* ---------- estado ---------- */
 let S={done:{},teams:{},cnt:{},win:{},...store.get('cena',{})}, mine=store.get('juegos2',{}), opt=store.get('opt',{son:true,voz:true});
 /* S.win[juego]={k:[equipos o personas marcados],w:[personas que suman un punto],n:'equipo rojo'}; S.done[juego]={w,n}; S.teams[juego]=[[personas],…]; S.cnt[juego]={rojo:2} */
+const FUERA=['impostor','adorno','pie'];
 const COL=['rojo','verde','dorado'], ALL=Object.keys(GENTE);
 const names=a=>a.map(x=>GENTE[x]).join(' y ').replace(/ y (?=.* y )/g,', ');
 const games=()=>{
   const all=BASE.map(b=>({...b,...mine[b.id]}));
-  for(const id in mine) if(!BASE.some(b=>b.id===id)) all.push({...mine[id],id});
+  for(const id in mine) if(!FUERA.includes(id)&&!BASE.some(b=>b.id===id)) all.push({...mine[id],id});
   return all.filter(g=>!g.oculto&&g.nombre);
 };
 const has=id=>id in S.done;
 const pending=()=>games().filter(g=>!has(g.id));
-const points=w=>games().filter(g=>(S.win[g.id]||S.done[g.id])?.w?.includes(w)).length;
+/* juegos que ya no están en la ruleta: si se jugaron, sus puntos siguen contando */
+const points=w=>[...games(),...FUERA.map(id=>({id}))].filter(g=>(S.win[g.id]||S.done[g.id])?.w?.includes(w)).length;
 const turn=()=>ALL[games().filter(g=>has(g.id)).length%ALL.length];
 
 /* guardado compartido entre teléfonos; localStorage es la copia local */
@@ -388,6 +390,12 @@ function setWin(id,keys){
   else delete S.win[id];
   saveDone();
 }
+/* el contador decide quién va ganando: más puntos, o menos intentos cuando todos anotaron; en empate suman todos los empatados */
+function autoWin(id){
+  const g=games().find(x=>x.id===id),c=S.cnt[id]||{},L=sides(g),v=s=>c[s.k]||0,few=g.cuenta==='Intentos';
+  const best=few?(L.every(v)?Math.min(...L.map(v)):0):Math.max(0,...L.map(v));
+  setWin(id,best?L.filter(s=>v(s)===best).map(s=>s.k):[]);
+}
 const strip=id=>`<h2 style="margin-top:26px">Puntos de la noche</h2><div class="rank tot">${ALL.map(w=>`<div>${elf(w)}<b>${GENTE[w]}</b><strong>${points(w)}</strong>${S.win[id]?.w.includes(w)?'<i>+1</i>':''}</div>`).join('')}</div>`;
 function paintWin(id){
   const box=$('#win'),g=games().find(x=>x.id===id),h=has(id);if(!box||!g)return;
@@ -396,7 +404,7 @@ function paintWin(id){
   const tile=w=>`<button class="tile" data-w="${w}" aria-pressed="${on(w)}">${elf(w)}<span>${GENTE[w]}</span><small>${on(w)?'¡Ganó!':''}</small></button>`;
   const rows=()=>L.map(s=>`<div class="ent ${s.solo?'solo':s.k}" data-k="${s.k}"><div>${s.solo?elf(s.k):''}<span>${s.n}${s.solo?'':`<small>${names(s.m)}</small>`}</span></div>
     <div class="cnt" role="group" aria-label="${esc(g.cuenta||'Puntos')} de ${s.n}"><button data-d="-1" aria-label="Restar">−</button><output>${c[s.k]||0}</output><button data-d="1" aria-label="Sumar">+</button></div>
-    <button class="gano" data-w="${s.k}" aria-pressed="${on(s.k)}">${s.solo?'Ganó':on(s.k)?'¡Ganó! +1 a cada uno':'Marcar que ganó'}</button></div>`).join('')+`<p class="note">Contador: ${esc((g.cuenta||'Puntos').toLowerCase())}. Si hay empate, marcá a más de uno.</p>`;
+    <button class="gano" data-w="${s.k}" aria-pressed="${on(s.k)}">${s.solo?'Ganó':on(s.k)?'¡Ganó! +1 a cada uno':'Marcar que ganó'}</button></div>`).join('')+`<p class="note">Contador: ${esc((g.cuenta||'Puntos').toLowerCase())}. ${g.cuenta==='Intentos'?'Cuando todos tengan sus intentos, gana el equipo que hizo menos.':'Gana quien tenga más.'} El punto se suma automáticamente. En un empate suman todos los empatados, y siempre podés cambiar el ganador a mano.</p>`;
   const body=!L.length?'<p style="margin-bottom:18px">Primero armen los equipos y acá aparece el contador de cada uno.</p>'
     :count?rows():pairs?pairs.map((p,i)=>`<p class="note" style="margin:0 0 6px">Duelo ${i+1}</p><div class="tiles two">${p.map(tile).join('')}</div>`).join('')
     :`<p class="note" style="margin:0 0 10px">Tocá a cada persona que ganó.</p><div class="tiles">${ALL.map(tile).join('')}</div>`;
@@ -408,8 +416,8 @@ function paintWin(id){
   $('#ed').onclick=()=>{sfx('tap');go('editar-'+id)};
   if(h){$('#undo').onclick=()=>{delete S.done[id];saveDone();sfx('back');paintWin(id)};return}
   box.querySelectorAll('.ent').forEach(el=>{
-    const k=el.dataset.k,out=el.querySelector('output');
-    el.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const v=Math.max(0,(S.cnt[id]?.[k]||0)+ +x.dataset.d);(S.cnt[id]??={})[k]=v;out.value=v;sfx(x.dataset.d>0?'point':'back');saveDone()});
+    const k=el.dataset.k;
+    el.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const v=Math.max(0,(S.cnt[id]?.[k]||0)+ +x.dataset.d);(S.cnt[id]??={})[k]=v;autoWin(id);sfx(x.dataset.d>0?'point':'back');paintWin(id);box.querySelector(`[data-k="${k}"] [data-d="${x.dataset.d}"]`)?.focus({preventScroll:true})});
   });
   box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.w,cur=S.win[id]?.k||[],add=!cur.includes(k),rival=pairs?.find(p=>p.includes(k))||[];
@@ -417,8 +425,10 @@ function paintWin(id){
     sfx(add?'point':'back');paintWin(id);box.querySelector(`[data-w="${k}"]`)?.focus({preventScroll:true});
     if(add)toast('+1 punto para '+names(L.find(s=>s.k===k).m)+'.');
   });
+  let aviso=false;
   $('#ok').onclick=()=>{
     const W=S.win[id],n=W?.n||'';
+    if(!W&&!aviso){aviso=true;$('#ok').textContent='Completar sin ganador';sfx('back');toast(L.length?'Falta marcar quién ganó.':'Falta armar los equipos para sumar puntos.');return}
     S.done[id]={w:W?.w||[],n};saveDone();go('');sfx('done');confetti();
     setTimeout(()=>say(pending().length?(n?`¡Punto para ${n}!`:'¡Juego completado!'):'¡Completaron todos los juegos! ¡Feliz Navidad!'),900)};
 }
@@ -601,6 +611,14 @@ let tt=0;
 function toast(t,undo){const b=$('#toast');b.innerHTML='<span></span>';b.firstChild.textContent=t;b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{b.hidden=true},undo?7000:3200);
   if(undo){const u=document.createElement('button');u.textContent='Deshacer';u.onclick=()=>{sfx('tap');b.hidden=true;undo()};b.append(u)}}
 
+/* una sola vez: suma los puntos de partidas ya anotadas en el contador que quedaron sin ganador */
+if(!opt.auto){
+  const d=dirtyDone,r=readyDone;readyDone=false;
+  for(const g of games())if(!S.win[g.id]&&!S.done[g.id]?.w?.length&&Object.values(S.cnt[g.id]||{}).some(Boolean)){
+    autoWin(g.id);const W=S.win[g.id];if(W&&has(g.id))S.done[g.id]={w:W.w,n:W.n};
+  }
+  store.set('cena',S);dirtyDone=d;readyDone=r;opt.auto=true;store.set('opt',opt);
+}
 addEventListener('hashchange',route);
 route();connect();
 }
